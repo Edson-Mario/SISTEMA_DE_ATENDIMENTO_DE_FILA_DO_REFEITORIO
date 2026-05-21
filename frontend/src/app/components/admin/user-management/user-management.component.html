@@ -1,0 +1,114 @@
+<div class="user-management">
+  <div class="user-management__container">
+    <div class="user-management__header">
+      <h1 class="user-management__title">{{ t('utilizadores') }}</h1>
+    </div>
+
+    <div class="filters-bar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          type="text"
+          [placeholder]="t('pesquisar')"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearch($event)"
+        />
+      </div>
+
+      <select class="filter-select" [ngModel]="filterTipo()" (ngModelChange)="onFilterTipo($event)">
+        <option value="">{{ idioma() === 'pt' ? 'Todos os tipos' : 'All types' }}</option>
+        <option value="Cliente">{{ idioma() === 'pt' ? 'Cliente' : 'Client' }}</option>
+        <option value="Atendente">{{ idioma() === 'pt' ? 'Atendente' : 'Attendant' }}</option>
+        <option value="Administrador">{{ idioma() === 'pt' ? 'Administrador' : 'Admin' }}</option>
+      </select>
+    </div>
+
+    @if (loading()) {
+      <div class="user-management__loading">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ t('nome') }}</th>
+              <th>{{ t('email') }}</th>
+              <th>{{ idioma() === 'pt' ? 'Tipo' : 'Type' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Data Criacao' : 'Created' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Acoes' : 'Actions' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.idUtilizador) {
+              @if (editingUser()?.idUtilizador === user.idUtilizador) {
+                <tr class="tr-edit">
+                  <td>
+                    <input class="edit-input" [(ngModel)]="editNome" />
+                  </td>
+                  <td>
+                    <input class="edit-input" [(ngModel)]="editEmail" />
+                  </td>
+                  <td>
+                    <select class="edit-select" [(ngModel)]="editTipo">
+                      <option value="Cliente">Cliente</option>
+                      <option value="Atendente">Atendente</option>
+                      <option value="Administrador">Administrador</option>
+                    </select>
+                  </td>
+                  <td>{{ formatDate(user.dataCriacao) }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-save" (click)="saveEdit()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                      <button class="btn-cancel-edit" (click)="cancelEdit()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <td class="td-name">{{ user.nome }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>
+                    <span class="tipo-badge tipo-badge--{{ user.tipoUsuario.toLowerCase() }}">{{ user.tipoUsuario }}</span>
+                  </td>
+                  <td>{{ formatDate(user.dataCriacao) }}</td>
+                  <td>
+                    @if (deleteConfirmId() === user.idUtilizador) {
+                      <div class="action-buttons">
+                        <button class="btn-confirm-delete" (click)="deleteUser(user.idUtilizador)">
+                          {{ idioma() === 'pt' ? 'Sim' : 'Yes' }}
+                        </button>
+                        <button class="btn-cancel-edit" (click)="cancelDelete()">
+                          {{ idioma() === 'pt' ? 'Nao' : 'No' }}
+                        </button>
+                      </div>
+                    } @else {
+                      <div class="action-buttons">
+                        <button class="btn-edit" (click)="startEdit(user)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                        <button class="btn-delete" (click)="confirmDelete(user.idUtilizador)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+
+        @if (filteredUsers().length === 0) {
+          <div class="table-empty">
+            <p>{{ t('sem-dados') }}</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

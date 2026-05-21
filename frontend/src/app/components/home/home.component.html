@@ -1,0 +1,98 @@
+<div class="home">
+  <section class="hero">
+    <div class="hero__container">
+      <h1 class="hero__title">
+        {{ idioma() === 'pt' ? 'Bem-vindo ao Refeitorio' : 'Welcome to Refeitorio' }}
+      </h1>
+      <p class="hero__subtitle">
+        {{ idioma() === 'pt'
+          ? 'Acompanhe o estado da fila em tempo real'
+          : 'Track the queue status in real time' }}
+      </p>
+    </div>
+  </section>
+
+  <section class="queue-section">
+    <div class="queue-section__container">
+      <div class="queue-section__group">
+        <div class="queue-section__header queue-section__header--waiting">
+          <div class="queue-section__badge queue-section__badge--waiting">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <h2 class="queue-section__title">{{ t('pendente') }}</h2>
+            <p class="queue-section__count">
+              {{ aguardando().length }}
+              {{ idioma() === 'pt' ? 'senhas aguardando' : 'tickets waiting' }}
+            </p>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <div class="queue-section__loading">
+            <div class="spinner"></div>
+          </div>
+        } @else if (aguardando().length === 0) {
+          <div class="queue-section__empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <p>{{ idioma() === 'pt' ? 'Nenhuma senha aguardando' : 'No tickets waiting' }}</p>
+          </div>
+        } @else {
+          <div class="queue-grid">
+            @for (item of aguardando(); track item.idFila) {
+              <div class="ticket-card ticket-card--waiting">
+                <div class="ticket-card__senha">{{ item.senha }}</div>
+                <div class="ticket-card__info">
+                  <span class="ticket-card__name">{{ item.nomeCliente }}</span>
+                  <span class="ticket-card__meal">{{ item.nomeRefeicao }}</span>
+                </div>
+                <div class="ticket-card__time">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {{ formatTime(item.dataEntrada) }}
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="queue-section__group">
+        <div class="queue-section__header queue-section__header--called">
+          <div class="queue-section__badge queue-section__badge--called">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <h2 class="queue-section__title">{{ t('chamado') }}</h2>
+            <p class="queue-section__count">
+              {{ chamados().length }}
+              {{ idioma() === 'pt' ? 'senhas chamadas' : 'tickets called' }}
+            </p>
+          </div>
+        </div>
+
+        @if (chamados().length === 0) {
+          <div class="queue-section__empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <p>{{ idioma() === 'pt' ? 'Nenhuma senha chamada' : 'No tickets called' }}</p>
+          </div>
+        } @else {
+          <div class="queue-grid">
+            @for (item of chamados(); track item.idFila) {
+              <div class="ticket-card ticket-card--called">
+                <div class="ticket-card__senha">{{ item.senha }}</div>
+                <div class="ticket-card__info">
+                  <span class="ticket-card__name">{{ item.nomeCliente }}</span>
+                  <span class="ticket-card__meal">{{ item.nomeRefeicao }}</span>
+                </div>
+                <div class="ticket-card__time">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {{ formatTime(item.horaChamada || '') }}
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</div>

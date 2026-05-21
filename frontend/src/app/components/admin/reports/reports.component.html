@@ -1,0 +1,66 @@
+<div class="reports">
+  <div class="reports__container">
+    <div class="reports__header">
+      <h1 class="reports__title">{{ t('relatorios') }}</h1>
+      <div class="reports__export-btns">
+        <button class="btn-export btn-export--csv" (click)="exportCsv()" [disabled]="exporting()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          {{ t('exportar-csv') }}
+        </button>
+        <button class="btn-export btn-export--pdf" (click)="exportPdf()" [disabled]="exporting()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          {{ t('exportar-pdf') }}
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <div class="filter-group">
+        <label>{{ idioma() === 'pt' ? 'Data Inicio' : 'Start Date' }}</label>
+        <input type="date" [(ngModel)]="dataInicio" />
+      </div>
+      <div class="filter-group">
+        <label>{{ idioma() === 'pt' ? 'Data Fim' : 'End Date' }}</label>
+        <input type="date" [(ngModel)]="dataFim" />
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="reports__loading">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>{{ idioma() === 'pt' ? 'Tipo' : 'Type' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Periodo' : 'Period' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Data Geracao' : 'Generated' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rel of relatorios(); track rel.idRelatorio) {
+              <tr>
+                <td class="td-id">{{ rel.idRelatorio }}</td>
+                <td>
+                  <span class="tipo-badge">{{ rel.tipo }}</span>
+                </td>
+                <td>{{ rel.formato }}</td>
+                <td>{{ formatDate(rel.dataGeracao) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (relatorios().length === 0) {
+          <div class="table-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <p>{{ t('sem-dados') }}</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

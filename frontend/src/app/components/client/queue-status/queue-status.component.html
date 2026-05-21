@@ -1,0 +1,83 @@
+<div class="queue-status">
+  <div class="queue-status__container">
+    <div class="queue-status__header">
+      <h1 class="queue-status__title">
+        {{ idioma() === 'pt' ? 'Minhas Senhas' : 'My Tickets' }}
+      </h1>
+      <button class="btn-nova" (click)="novaSenha()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        {{ t('novo') }}
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="queue-status__loading">
+        <div class="spinner"></div>
+      </div>
+    } @else if (senhas().length === 0) {
+      <div class="queue-status__empty">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3>{{ idioma() === 'pt' ? 'Nenhuma senha ativa' : 'No active tickets' }}</h3>
+        <p>{{ idioma() === 'pt' ? 'Gere uma nova senha para comecar' : 'Generate a new ticket to get started' }}</p>
+        <button class="btn-primary" (click)="novaSenha()">
+          {{ idioma() === 'pt' ? 'Gerar Senha' : 'Generate Ticket' }}
+        </button>
+      </div>
+    } @else {
+      <div class="tickets-grid">
+        @for (senha of senhas(); track senha.idFila) {
+          <div class="ticket-card" [class.ticket-card--called]="isCalled(senha.status)">
+            @if (isCalled(senha.status)) {
+              <div class="ticket-card__alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+                {{ idioma() === 'pt' ? 'Sua senha foi chamada!' : 'Your ticket has been called!' }}
+              </div>
+            }
+
+            <div class="ticket-card__senha-display">
+              {{ senha.senha }}
+            </div>
+
+            <div class="ticket-card__details">
+              <div class="ticket-card__detail">
+                <span class="ticket-card__detail-label">
+                  {{ idioma() === 'pt' ? 'Refeicao' : 'Meal' }}
+                </span>
+                <span class="ticket-card__detail-value">{{ senha.nomeRefeicao }}</span>
+              </div>
+
+              <div class="ticket-card__detail">
+                <span class="ticket-card__detail-label">
+                  {{ idioma() === 'pt' ? 'Status' : 'Status' }}
+                </span>
+                <span class="status-badge" [ngClass]="getStatusClass(senha.status)">
+                  {{ getStatusLabel(senha.status) }}
+                </span>
+              </div>
+
+              <div class="ticket-card__detail">
+                <span class="ticket-card__detail-label">
+                  {{ idioma() === 'pt' ? 'Criado' : 'Created' }}
+                </span>
+                <span class="ticket-card__detail-value">{{ formatTime(senha.dataEntrada) }}</span>
+              </div>
+
+              @if (senha.horaChamada) {
+                <div class="ticket-card__detail">
+                  <span class="ticket-card__detail-label">
+                    {{ idioma() === 'pt' ? 'Chamado' : 'Called' }}
+                  </span>
+                  <span class="ticket-card__detail-value ticket-card__detail-value--highlight">
+                    {{ formatTime(senha.horaChamada) }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<header class="header">
+  <div class="header__container">
+    <a class="header__brand" routerLink="/" (click)="closeMenu()">
+      <svg class="header__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18M3 12h18M3 18h18"/>
+      </svg>
+      <span class="header__title">Refeitorio</span>
+    </a>
+
+    <nav class="header__nav" [class.header__nav--open]="menuOpen()">
+      <a class="header__link" routerLink="/" routerLinkActive="header__link--active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+        {{ t('estado-fila') }}
+      </a>
+
+      @if (isLoggedIn()) {
+        @if (user()?.tipoUsuario === 'Cliente') {
+          <a class="header__link" routerLink="/cliente/selecionar" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('selecionar-senha') }}
+          </a>
+          <a class="header__link" routerLink="/cliente/fila" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('senha-atual') }}
+          </a>
+        }
+        @if (user()?.tipoUsuario === 'Atendente') {
+          <a class="header__link" routerLink="/atendente" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('painel-attendant') }}
+          </a>
+        }
+        @if (user()?.tipoUsuario === 'Administrador') {
+          <a class="header__link" routerLink="/admin" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('dashboard') }}
+          </a>
+          <a class="header__link" routerLink="/admin/utilizadores" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('utilizadores') }}
+          </a>
+          <a class="header__link" routerLink="/admin/refeicoes" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('refeicoes') }}
+          </a>
+          <a class="header__link" routerLink="/admin/atendentes" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('atendentes') }}
+          </a>
+          <a class="header__link" routerLink="/admin/relatorios" routerLinkActive="header__link--active" (click)="closeMenu()">
+            {{ t('relatorios') }}
+          </a>
+        }
+      }
+    </nav>
+
+    <div class="header__actions">
+      <button class="header__icon-btn" (click)="toggleTheme()" [attr.aria-label]="t('tema')">
+        @if (isDark() === 'dark') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        }
+      </button>
+
+      <button class="header__icon-btn header__lang-btn" (click)="toggleIdioma()" [attr.aria-label]="t('idioma')">
+        {{ idioma() === 'pt' ? 'PT' : 'EN' }}
+      </button>
+
+      @if (isLoggedIn()) {
+        <div class="header__user">
+          <span class="header__username">{{ user()?.nome }}</span>
+          <span class="header__role">{{ user()?.tipoUsuario }}</span>
+        </div>
+        <button class="header__btn header__btn--logout" (click)="logout()">
+          {{ t('logout') }}
+        </button>
+      } @else {
+        <a class="header__btn header__btn--login" routerLink="/login">{{ t('login') }}</a>
+        <a class="header__btn header__btn--register" routerLink="/register">{{ t('register') }}</a>
+      }
+
+      <button class="header__hamburger" (click)="toggleMenu()" [attr.aria-label]="'Menu'">
+        <span class="header__hamburger-line"></span>
+        <span class="header__hamburger-line"></span>
+        <span class="header__hamburger-line"></span>
+      </button>
+    </div>
+  </div>
+</header>

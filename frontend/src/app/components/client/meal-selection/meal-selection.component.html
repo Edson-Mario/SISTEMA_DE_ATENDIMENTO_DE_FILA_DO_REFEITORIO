@@ -1,0 +1,191 @@
+<div class="meal-selection">
+  <div class="meal-selection__container">
+    <div class="progress-bar">
+      <div class="progress-bar__step" [class.progress-bar__step--active]="step() >= 1" [class.progress-bar__step--done]="step() > 1">
+        <div class="progress-bar__number">1</div>
+        <span class="progress-bar__label">
+          {{ idioma() === 'pt' ? 'Tipo' : 'Type' }}
+        </span>
+      </div>
+      <div class="progress-bar__line" [class.progress-bar__line--active]="step() > 1"></div>
+      <div class="progress-bar__step" [class.progress-bar__step--active]="step() >= 2" [class.progress-bar__step--done]="step() > 2">
+        <div class="progress-bar__number">2</div>
+        <span class="progress-bar__label">
+          {{ idioma() === 'pt' ? 'Cardapio' : 'Menu' }}
+        </span>
+      </div>
+      <div class="progress-bar__line" [class.progress-bar__line--active]="step() > 2"></div>
+      <div class="progress-bar__step" [class.progress-bar__step--active]="step() >= 3">
+        <div class="progress-bar__number">3</div>
+        <span class="progress-bar__label">
+          {{ idioma() === 'pt' ? 'Confirmar' : 'Confirm' }}
+        </span>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="error-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    @if (step() === 1) {
+      <div class="step-content">
+        <h2 class="step-content__title">
+          {{ idioma() === 'pt' ? 'Escolha o tipo de refeicao' : 'Choose the meal type' }}
+        </h2>
+        <div class="tipo-cards">
+          <button class="tipo-card" (click)="selectTipo('almoco')">
+            <div class="tipo-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </div>
+            <h3 class="tipo-card__title">Almoco</h3>
+            <p class="tipo-card__desc">
+              {{ idioma() === 'pt' ? 'Refeicao principal do dia' : 'Main meal of the day' }}
+            </p>
+          </button>
+
+          <button class="tipo-card" (click)="selectTipo('cafe')">
+            <div class="tipo-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </div>
+            <h3 class="tipo-card__title">Cafe da Manha</h3>
+            <p class="tipo-card__desc">
+              {{ idioma() === 'pt' ? 'Primeira refeicao do dia' : 'First meal of the day' }}
+            </p>
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 2) {
+      <div class="step-content">
+        <div class="step-content__top-bar">
+          <button class="back-btn" (click)="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            {{ idioma() === 'pt' ? 'Voltar' : 'Back' }}
+          </button>
+          <div class="cart-summary" *ngIf="selectedItems().length > 0">
+            <span class="cart-summary__count">{{ getTotalItems() }}</span>
+            <span class="cart-summary__label">{{ idioma() === 'pt' ? 'itens' : 'items' }}</span>
+            <span class="cart-summary__total">{{ formatPrice(getTotal()) }}</span>
+          </div>
+        </div>
+
+        @if (getComidas().length > 0) {
+          <div class="menu-section">
+            <h3 class="menu-section__title">
+              {{ idioma() === 'pt' ? 'Comidas' : 'Foods' }}
+            </h3>
+            <div class="menu-grid">
+              @for (refeicao of getComidas(); track refeicao.idRefeicao) {
+                <div class="menu-card" [class.menu-card--selected]="getQuantity(refeicao.idRefeicao) > 0">
+                  <div class="menu-card__content">
+                    <h4 class="menu-card__name">{{ refeicao.nome }}</h4>
+                    <p class="menu-card__desc">{{ refeicao.descricao }}</p>
+                    <span class="menu-card__price">{{ formatPrice(refeicao.preco) }}</span>
+                  </div>
+                  <div class="menu-card__actions">
+                    <button class="qty-btn" (click)="removeItem(refeicao.idRefeicao)" [disabled]="getQuantity(refeicao.idRefeicao) === 0">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <span class="qty-display">{{ getQuantity(refeicao.idRefeicao) }}</span>
+                    <button class="qty-btn qty-btn--add" (click)="addItem(refeicao)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        @if (getBebidas().length > 0) {
+          <div class="menu-section">
+            <h3 class="menu-section__title">
+              {{ idioma() === 'pt' ? 'Bebidas' : 'Drinks' }}
+            </h3>
+            <div class="menu-grid">
+              @for (refeicao of getBebidas(); track refeicao.idRefeicao) {
+                <div class="menu-card" [class.menu-card--selected]="getQuantity(refeicao.idRefeicao) > 0">
+                  <div class="menu-card__content">
+                    <h4 class="menu-card__name">{{ refeicao.nome }}</h4>
+                    <p class="menu-card__desc">{{ refeicao.descricao }}</p>
+                    <span class="menu-card__price">{{ formatPrice(refeicao.preco) }}</span>
+                  </div>
+                  <div class="menu-card__actions">
+                    <button class="qty-btn" (click)="removeItem(refeicao.idRefeicao)" [disabled]="getQuantity(refeicao.idRefeicao) === 0">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <span class="qty-display">{{ getQuantity(refeicao.idRefeicao) }}</span>
+                    <button class="qty-btn qty-btn--add" (click)="addItem(refeicao)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        @if (getComidas().length + getBebidas().length === 0) {
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <p>{{ idioma() === 'pt' ? 'Nenhum item disponivel' : 'No items available' }}</p>
+          </div>
+        }
+
+        <div class="step-content__actions">
+          <button class="btn-primary" (click)="goToReview()" [disabled]="selectedItems().length === 0">
+            {{ idioma() === 'pt' ? 'Revisar Pedido' : 'Review Order' }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 3) {
+      <div class="step-content">
+        <div class="step-content__top-bar">
+          <button class="back-btn" (click)="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            {{ idioma() === 'pt' ? 'Voltar' : 'Back' }}
+          </button>
+        </div>
+
+        <div class="review-card">
+          <h3 class="review-card__title">
+            {{ idioma() === 'pt' ? 'Resumo do Pedido' : 'Order Summary' }}
+          </h3>
+
+          <div class="review-card__items">
+            @for (item of selectedItems(); track item.refeicao.idRefeicao) {
+              <div class="review-item">
+                <div class="review-item__info">
+                  <span class="review-item__name">{{ item.refeicao.nome }}</span>
+                  <span class="review-item__qty">x{{ item.quantidade }}</span>
+                </div>
+                <span class="review-item__price">{{ formatPrice(item.refeicao.preco * item.quantidade) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="review-card__total">
+            <span>{{ idioma() === 'pt' ? 'Total' : 'Total' }}</span>
+            <span class="review-card__total-value">{{ formatPrice(getTotal()) }}</span>
+          </div>
+
+          <button class="btn-generate" (click)="gerarSenha()" [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner"></span>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            }
+            {{ idioma() === 'pt' ? 'Gerar Senha' : 'Generate Ticket' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

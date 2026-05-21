@@ -1,0 +1,132 @@
+<div class="meal-management">
+  <div class="meal-management__container">
+    <div class="meal-management__header">
+      <h1 class="meal-management__title">{{ t('refeicoes') }}</h1>
+      <button class="btn-add" (click)="toggleAddForm()">
+        @if (showAddForm()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          {{ t('cancelar') }}
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          {{ t('novo') }}
+        }
+      </button>
+    </div>
+
+    @if (showAddForm()) {
+      <div class="add-form">
+        <h3 class="add-form__title">
+          {{ idioma() === 'pt' ? 'Nova Refeicao' : 'New Meal' }}
+        </h3>
+        <div class="add-form__fields">
+          <div class="form-group">
+            <label>{{ t('nome') }}</label>
+            <input type="text" [(ngModel)]="newNome" [placeholder]="idioma() === 'pt' ? 'Nome da refeicao' : 'Meal name'" />
+          </div>
+          <div class="form-group">
+            <label>{{ idioma() === 'pt' ? 'Descricao' : 'Description' }}</label>
+            <input type="text" [(ngModel)]="newDescricao" [placeholder]="idioma() === 'pt' ? 'Descricao' : 'Description'" />
+          </div>
+          <div class="form-group">
+            <label>{{ idioma() === 'pt' ? 'Preco (MZN)' : 'Price (MZN)' }}</label>
+            <input type="number" [(ngModel)]="newPreco" min="0" step="0.01" />
+          </div>
+          <div class="form-group form-group--checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="newDisponibilidade" />
+              {{ idioma() === 'pt' ? 'Disponivel' : 'Available' }}
+            </label>
+          </div>
+        </div>
+        <button class="btn-save" (click)="addRefeicao()" [disabled]="!newNome || newPreco <= 0">
+          {{ t('guardar') }}
+        </button>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="meal-management__loading">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ t('nome') }}</th>
+              <th>{{ idioma() === 'pt' ? 'Descricao' : 'Description' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Preco' : 'Price' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Disponibilidade' : 'Availability' }}</th>
+              <th>{{ idioma() === 'pt' ? 'Acoes' : 'Actions' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (refeicao of refeicoes(); track refeicao.idRefeicao) {
+              @if (editingId() === refeicao.idRefeicao) {
+                <tr class="tr-edit">
+                  <td><input class="edit-input" [(ngModel)]="editNome" /></td>
+                  <td><input class="edit-input" [(ngModel)]="editDescricao" /></td>
+                  <td><input class="edit-input edit-input--number" type="number" [(ngModel)]="editPreco" min="0" step="0.01" /></td>
+                  <td>
+                    <label class="checkbox-label">
+                      <input type="checkbox" [(ngModel)]="editDisponibilidade" />
+                      {{ editDisponibilidade ? (idioma() === 'pt' ? 'Sim' : 'Yes') : (idioma() === 'pt' ? 'Nao' : 'No') }}
+                    </label>
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-save-sm" (click)="saveEdit(refeicao.idRefeicao)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                      <button class="btn-cancel-sm" (click)="cancelEdit()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <td class="td-name">{{ refeicao.nome }}</td>
+                  <td class="td-desc">{{ refeicao.descricao }}</td>
+                  <td class="td-price">{{ formatPrice(refeicao.preco) }}</td>
+                  <td>
+                    <button class="toggle-btn" [class.toggle-btn--active]="refeicao.disponibilidade" (click)="toggleDisponibilidade(refeicao)">
+                      {{ refeicao.disponibilidade ? (idioma() === 'pt' ? 'Disponivel' : 'Available') : (idioma() === 'pt' ? 'Indisponivel' : 'Unavailable') }}
+                    </button>
+                  </td>
+                  <td>
+                    @if (deleteConfirmId() === refeicao.idRefeicao) {
+                      <div class="action-buttons">
+                        <button class="btn-confirm-delete" (click)="deleteRefeicao(refeicao.idRefeicao)">
+                          {{ idioma() === 'pt' ? 'Sim' : 'Yes' }}
+                        </button>
+                        <button class="btn-cancel-sm" (click)="cancelDelete()">
+                          {{ idioma() === 'pt' ? 'Nao' : 'No' }}
+                        </button>
+                      </div>
+                    } @else {
+                      <div class="action-buttons">
+                        <button class="btn-edit" (click)="startEdit(refeicao)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                        <button class="btn-delete" (click)="confirmDelete(refeicao.idRefeicao)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+
+        @if (refeicoes().length === 0) {
+          <div class="table-empty">
+            <p>{{ t('sem-dados') }}</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

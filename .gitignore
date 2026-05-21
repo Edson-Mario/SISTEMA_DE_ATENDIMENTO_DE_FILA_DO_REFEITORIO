@@ -1,0 +1,35 @@
+# .NET
+backend/bin/
+backend/obj/
+*.exe
+*.dll
+*.pdb
+*.cache
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Environment
+.env
+*.log
+
+# Project docs (not for repo)
+cooking1.txt
+criterios.txt
+dependencias_e_notas.txt
+
+# OpenClaude
+.openclaude/

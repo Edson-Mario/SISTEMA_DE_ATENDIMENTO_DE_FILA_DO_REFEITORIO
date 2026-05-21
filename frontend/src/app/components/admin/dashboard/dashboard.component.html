@@ -1,0 +1,124 @@
+<div class="admin-dashboard">
+  <div class="admin-dashboard__container">
+    <h1 class="admin-dashboard__title">{{ t('dashboard') }}</h1>
+
+    @if (loading()) {
+      <div class="admin-dashboard__loading">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.totalSenhasHoje ?? 0 }}</span>
+            <span class="stat-card__label">{{ t('senhas-hoje') }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.senhasAguardando ?? 0 }}</span>
+            <span class="stat-card__label">{{ t('senhas-ativas') }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.senhasAtendidas ?? 0 }}</span>
+            <span class="stat-card__label">{{ t('total-atendimentos') }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.senhasChamadas ?? 0 }}min</span>
+            <span class="stat-card__label">{{ t('chamado') }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.totalClientes ?? 0 }}</span>
+            <span class="stat-card__label">{{ t('utilizadores') }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.totalAtendentes ?? 0 }}</span>
+            <span class="stat-card__label">{{ t('atendentes') }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          </div>
+          <div class="stat-card__data">
+            <span class="stat-card__value">{{ dashboard()?.totalRefeicoes ?? 0 }}</span>
+            <span class="stat-card__label">{{ t('refeicoes') }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <h2 class="recent-section__title">
+          {{ idioma() === 'pt' ? 'Senhas Recentes' : 'Recent Tickets' }}
+        </h2>
+
+        @if (recentTickets().length === 0) {
+          <div class="recent-section__empty">
+            <p>{{ t('sem-dados') }}</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ idioma() === 'pt' ? 'Senha' : 'Ticket' }}</th>
+                  <th>{{ idioma() === 'pt' ? 'Cliente' : 'Client' }}</th>
+                  <th>{{ idioma() === 'pt' ? 'Refeicao' : 'Meal' }}</th>
+                  <th>{{ idioma() === 'pt' ? 'Status' : 'Status' }}</th>
+                  <th>{{ idioma() === 'pt' ? 'Horario' : 'Time' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ticket of recentTickets(); track ticket.idFila) {
+                  <tr>
+                    <td class="td-senha">{{ ticket.senha }}</td>
+                    <td>{{ ticket.nomeCliente }}</td>
+                    <td>{{ ticket.nomeRefeicao }}</td>
+                    <td>
+                      <span class="status-badge" [ngClass]="getStatusClass(ticket.status)">
+                        {{ getStatusLabel(ticket.status) }}
+                      </span>
+                    </td>
+                    <td class="td-time">{{ formatTime(ticket.dataEntrada) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
